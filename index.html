@@ -162,6 +162,7 @@ textarea.form-input { height:auto; min-height:120px; padding:10px 12px; line-hei
         </label>
         <input type="text" class="form-input" id="myName" placeholder="한글 2~4글자">
         <div class="char-count"><span id="myNameCount">0</span>/4</div>
+        <div id="myNameMsg" hidden style="margin-top:6px;font-size:13px;font-weight:700;color:#D63A0E"></div>
       </div>
 
       <div class="form-group">
@@ -223,7 +224,7 @@ textarea.form-input { height:auto; min-height:120px; padding:10px 12px; line-hei
 </div>
 </div>
 
-<div class="watermark">EATON MFG Pyeongtaek · E-Star Recognition System · v002S</div>
+<div class="watermark">EATON MFG Pyeongtaek · E-Star Recognition System · v003S</div>
 
 <!-- TOAST -->
 <div class="toast" id="toast">접수 완료</div>
@@ -383,6 +384,17 @@ function isValidKoreanName(name) {
   return /^[가-힣]{2,4}$/.test(name);
 }
 
+// 본인 이름으로 입력할 수 없는 이름 (보내는 사람이 될 수 없음 — 받는 사람으로는 가능)
+const BLOCKED_SENDERS = ['안병선', '이승현', '정동린', '이세민', '한소진', '황숙향', '김나영', '박춘성', '류정식'];
+function checkMyName() {
+  const el = document.getElementById('myName'), msg = document.getElementById('myNameMsg');
+  const bad = BLOCKED_SENDERS.includes(el.value.trim());
+  msg.hidden = !bad; msg.textContent = bad ? el.value.trim() + ' 님은 본인 이름으로 입력할 수 없습니다.' : '';
+  if (bad) el.classList.add('error');
+  return bad;
+}
+document.getElementById('myName').addEventListener('input', checkMyName);
+
 // ========== SUBMIT ==========
 async function submitForm() {
   const myName = document.getElementById('myName').value.trim();
@@ -393,6 +405,7 @@ async function submitForm() {
   let hasError = false;
 
   if (!isValidKoreanName(myName)) { document.getElementById('myName').classList.add('error'); hasError = true; }
+  if (checkMyName()) hasError = true;
   if (!isValidKoreanName(targetName)) { document.getElementById('targetName').classList.add('error'); hasError = true; }
   if (!category) { document.getElementById('category').classList.add('error'); hasError = true; }
   if (!description) { document.getElementById('description').classList.add('error'); hasError = true; }
@@ -446,6 +459,7 @@ async function submitForm() {
   document.getElementById('category').classList.add('placeholder');
   document.getElementById('description').value = '';
   document.getElementById('myNameCount').textContent = '0';
+  document.getElementById('myNameMsg').hidden = true;
   document.getElementById('targetNameCount').textContent = '0';
   document.getElementById('descCount').textContent = '0';
 
